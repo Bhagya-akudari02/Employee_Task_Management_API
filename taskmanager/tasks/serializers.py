@@ -1,37 +1,20 @@
-from rest_framework import serializers
 from django.contrib.auth.models import User
-from django.utils import timezone
-from .models import Task
 
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True)
+from rest_framework import serializers
 
-    class Meta:
-        model = User
-        fields = ('username', 'email', 'password')
-
-    def create(self, validated_data):
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            email=validated_data.get('email', ''),
-            password=validated_data['password']
-        )
-        return user
-
+from tasks import models as task_models
 
 class TaskSerializer(serializers.ModelSerializer):
-    created_by = serializers.ReadOnlyField(source='created_by.username')
+    start = serializers.TimeField(format='%H:%M', input_formats=['%H:%M',])
+    end = serializers.TimeField(format='%H:%M', input_formats=['%H:%M',])
+    created_by = serializers.StringRelatedField(read_only=True)
 
     class Meta:
-        model = Task
-        fields = '__all__'
+        model = task_models.Task
+        fields = ['id','name', 'start', 'end', 'created_by']
 
-    def validate_title(self, value):
-        if not value or value.strip() == "":
-            raise serializers.ValidationError("Title cannot be empty.")
-        return value
+class CommentSerializer(serializers.ModelSerializer):
+    added_by = serializers.StringRelatedField(read_only=True)
 
-    def validate_due_date(self, value):
-        if value < timezone.now().date():
-            raise serializers.ValidationError("Due date cannot be in the past.")
-        return value
+    class Meta:
+        model = task_models.Comment
