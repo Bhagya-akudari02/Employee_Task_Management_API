@@ -1,15 +1,12 @@
-from django.contrib import admin
-from django.urls import path,include
-
-from rest_framework.authtoken.views import obtain_auth_token
-
-from tasks import views as task_views
+from django.urls import path
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from .views import RegisterAPI, TaskListCreateView, TaskDetailView
 
 urlpatterns = [
-    path('api-token-auth/', obtain_auth_token, name='api_token_auth'), # get api token
-    path('tasks/', task_views.TaskList.as_view(), name='tasks'), # list all tasks
-    path('tasks/<int:id>/', task_views.TaskList.as_view(), name='tasks'), # get task from id
-    path('tasks/<slug:employee>/', task_views.TaskList.as_view(), name='tasks'), # get all tasks of specific employee
+    path('api/register/', RegisterAPI.as_view(), name='register'),
+    path('api/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
-    path('comments/<int:task_id>/', task_views.comment, name='add-comment'), #add and view comments by admin for specific tasks
+    path('api/tasks/', TaskListCreateView.as_view(), name='task-list'),
+    path('api/tasks/<int:pk>/', TaskDetailView.as_view(), name='task-detail'),
 ]

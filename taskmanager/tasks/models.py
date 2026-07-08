@@ -1,36 +1,30 @@
 from django.db import models
-from  django.contrib.auth.models import User
-
-from tasks import signals
+from django.contrib.auth.models import User
 
 class Task(models.Model):
-    name = models.CharField(max_length=150)
-    created_by = models.ForeignKey(User, related_name='tasks',on_delete=models.CASCADE, null=True, blank=True)
-    start = models.TimeField(auto_now=False, auto_now_add=False)
-    end = models.TimeField(auto_now=False, auto_now_add=False)
-    day = models.DateField(auto_now=True)
 
-    class Meta:
-        verbose_name = "Task"
-        verbose_name_plural = "Tasks"
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('In Progress', 'In Progress'),
+        ('Completed', 'Completed'),
+    ]
+
+    PRIORITY_CHOICES = [
+        ('Low', 'Low'),
+        ('Medium', 'Medium'),
+        ('High', 'High'),
+    ]
+
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='Low')
+    due_date = models.DateField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        return self.name
-
-    def get_absolute_url(self):
-        return reverse("Task_detail", kwargs={"pk": self.pk})
-
-class Comment(models.Model):
-    comment = models.TextField()
-    task = models.ForeignKey(Task, related_name='comments', on_delete=models.CASCADE)
-    added_by = models.ForeignKey(User, related_name='comments',on_delete=models.CASCADE, null=True, blank=True)
-
-    class Meta:
-        verbose_name = "Comment"
-        verbose_name_plural = "Comments"
-
-    def __str__(self):
-        return self.name
-
-    def get_absolute_url(self):
-        return reverse("Comments_detail", kwargs={"pk": self.pk})
+        return self.title
